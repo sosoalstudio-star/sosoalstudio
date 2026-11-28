@@ -398,3 +398,21 @@
         <td>${u.name}</td><td>${u.email}</td>
         <td><button class="btn btn-red" style="display:inline-block;padding:4px 10px;" onclick="deleteUser(${u.id})">حذف</button></td>
       </tr>
+    `).join('') : '<tr><td colspan="3">لا يوجد أعضاء مسجلون بعد.</td></tr>';
+
+    document.getElementById('adminMsgsList').innerHTML = msgs.length ? msgs.map(m => `
+      <div style="border-bottom:1px solid #eee;padding:10px 0;">
+        <strong>${m.name}</strong> (${m.email}) - <small>${m.date}</small>
+        <p style="margin-top:4px;color:#555;">${m.text}</p>
+      </div>
+    `).join('') : 'لا توجد رسائل حتى الآن.';
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  function closeMenu() { document.getElementById('navLinks').classList.remove('open'); }
+
+  init();
+</script>
+</body>
+</html>
