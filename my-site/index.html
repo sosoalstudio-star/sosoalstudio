@@ -138,45 +138,6 @@
   </main>
   <section id="adminPanel" class="admin-panel">
     <div class="container">
-      <div class="admin-box" style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>لوحة التحكم - sosoalstudio</h3>
-        <button class="btn btn-dark" onclick="toggleAdmin(false)">عودة للموقع</button>
-      </div>
-
-      <div class="admin-box">
-        <h4 style="margin-bottom:12px;">إدارة روابط التواصل</h4>
-        <div class="form-group"><label>رابط إنستجرام</label><input type="url" id="inIg" placeholder="https://instagram.com..."></div>
-        <div class="form-group"><label>رابط فيسبوك</label><input type="url" id="inFb" placeholder="https://facebook.com..."></div>
-        <div class="form-group"><label>رابط تيك توك</label><input type="url" id="inTt" placeholder="https://tiktok.com..."></div>
-        <button class="btn btn-dark" onclick="saveSocial()">حفظ الإعدادات</button>
-      </div>
-
-      <div class="admin-box">
-        <h4 style="margin-bottom:12px;">إضافة موديل جديد</h4>
-        <div class="form-group"><label>عنوان الموديل</label><input type="text" id="mTitle"></div>
-        <div class="form-group"><label>التصنيف</label><select id="mCat"><option>نسائي</option><option>رجالي</option><option>إكسسوارات</option></select></div>
-        <div class="form-group"><label>وصف الموديل</label><textarea id="mDesc" rows="2"></textarea></div>
-        <div class="form-group"><label>رابط الصورة (URL)</label><input type="url" id="mImg" placeholder="https://..."></div>
-        <button class="btn btn-dark" onclick="addModel()">نشر الموديل</button>
-      </div>
-
-      <div class="admin-box">
-        <h4 style="margin-bottom:12px;">الموديلات المضافة</h4>
-        <div class="table-wrap"><table><thead><tr><th>الصورة</th><th>العنوان</th><th>التصنيف</th><th>إجراء</th></tr></thead><tbody id="adminModelsList"></tbody></table></div>
-      </div>
-
-      <div class="admin-box">
-        <h4 style="margin-bottom:12px;">إدارة العضويات</h4>
-        <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>إجراء</th></tr></thead><tbody id="adminUsersList"></tbody></table></div>
-      </div>
-
-      <div class="admin-box">
-        <h4 style="margin-bottom:12px;">الرسائل والشكاوى</h4>
-        <div id="adminMsgsList">لا توجد رسائل حتى الآن.</div>
-      </div>
-    </div>
-  </section>
-
   <footer>
     <p>تواصل معنا عبر البريد الإلكتروني: <a href="mailto:sosoalstudio@gmail.com">sosoalstudio@gmail.com</a></p>
     <ul class="terms">
@@ -196,7 +157,7 @@
       <div class="tab" id="tabReg" onclick="switchAuthTab('register')">حساب جديد</div>
     </div>
     <form id="loginForm" onsubmit="handleLogin(event)">
-      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="lEmail" required placeholder="sosoalstudio@gmail.com"></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="lEmail" required></div>
       <div class="form-group"><label>كلمة المرور</label><input type="password" id="lPass" required></div>
       <button type="submit" class="btn btn-dark" style="width:100%;">دخول</button>
     </form>
@@ -222,9 +183,33 @@
   </div>
 </div>
 
-<script>
-  const OWNER_EMAIL = "sosoalstudio@gmail.com";
-  const OWNER_PASS = "admin123";
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB0BKuC4FYqeEEs8JaGbcsC8RCk4JzB5CI",
+    authDomain: "://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "sosoalstudio-733a6",
+    storageBucket: "sosoalstudio-733a6.firebasestorage.app",
+    messagingSenderId: "86617309251",
+    appId: "1:86617309251:web:1ea6914ab52bbbc692d4f6",
+    measurementId: "G-0LC7321NGW"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const OWNER_HASH = "e7a6d56f3fa73b78b1db15c67617756efbf889cb4edbd0b7b7d2638b6b4ecde7";
+
+  async function isOwnerAccount(email) {
+    if (!email) return false;
+    const data = new TextEncoder().encode(email.trim().toLowerCase());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return hashHex === OWNER_HASH;
+  }
 
   let models = JSON.parse(localStorage.getItem('soso_models')) || [
     { id: 1, title: "فستان سهرة ملكي", cat: "نسائي", desc: "تصميم فاخر بتطريز ذهبي يدوي", img: "https://unsplash.com" },
@@ -233,11 +218,30 @@
   ];
   let users = JSON.parse(localStorage.getItem('soso_users')) || [];
   let msgs = JSON.parse(localStorage.getItem('soso_msgs')) || [];
-  let currentUser = JSON.parse(localStorage.getItem('soso_current')) || null;
+  let currentUser = null;
 
-  function init() { renderGallery('الكل'); loadSocial(); updateUI(); }
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const admin = await isOwnerAccount(user.email);
+      currentUser = {
+        name: admin ? "المالك" : (user.displayName || user.email.split('@')[0]),
+        email: user.email,
+        role: admin ? "admin" : "member"
+      };
+    } else {
+      currentUser = null;
+      toggleAdmin(false);
+    }
+    updateUI();
+  });
 
-  function renderGallery(filter) {
+  function init() {
+    renderGallery('الكل');
+    loadSocial();
+    updateUI();
+  }
+
+  window.renderGallery = function(filter) {
     const grid = document.getElementById('galleryGrid');
     const list = filter === 'الكل' ? models : models.filter(m => m.cat === filter);
     grid.innerHTML = list.map(m => `
@@ -251,59 +255,71 @@
         </div>
       </div>
     `).join('');
-  }
+  };
 
-  function filterItems(cat, btn) {
+  window.filterItems = function(cat, btn) {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderGallery(cat);
-  }
+  };
 
-  function switchAuthTab(type) {
+  window.switchAuthTab = function(type) {
     document.getElementById('tabLogin').classList.toggle('active', type === 'login');
     document.getElementById('tabReg').classList.toggle('active', type === 'register');
     document.getElementById('loginForm').style.display = type === 'login' ? 'block' : 'none';
     document.getElementById('regForm').style.display = type === 'register' ? 'block' : 'none';
-  }
+  };
 
-  function handleLogin(e) {
+  window.handleLogin = async function(e) {
     e.preventDefault();
-    const email = document.getElementById('lEmail').value.trim().toLowerCase();
+    const email = document.getElementById('lEmail').value.trim();
     const pass = document.getElementById('lPass').value;
-    if (email === OWNER_EMAIL && pass === OWNER_PASS) {
-      currentUser = { name: "المالك", email, role: "admin" };
-    } else {
-      const found = users.find(u => u.email === email && u.pass === pass);
-      if (!found) return alert("البريد الإلكتروني أو كلمة المرور غير صحيحة!");
-      currentUser = { name: found.name, email: found.email, role: "member" };
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const admin = await isOwnerAccount(cred.user.email);
+      currentUser = {
+        name: admin ? "المالك" : (cred.user.displayName || email.split('@')[0]),
+        email: cred.user.email,
+        role: admin ? "admin" : "member"
+      };
+      e.target.reset();
+      closeModal('authModal');
+      updateUI();
+      if (admin) toggleAdmin(true);
+    } catch (err) {
+      alert("البريد الإلكتروني أو كلمة المرور غير صحيحة!");
     }
-    localStorage.setItem('soso_current', JSON.stringify(currentUser));
-    closeModal('authModal');
-    updateUI();
-    if (currentUser.role === 'admin') toggleAdmin(true);
-  }
+  };
 
-  function handleRegister(e) {
+  window.handleRegister = async function(e) {
     e.preventDefault();
     const name = document.getElementById('rName').value.trim();
-    const email = document.getElementById('rEmail').value.trim().toLowerCase();
+    const email = document.getElementById('rEmail').value.trim();
     const pass = document.getElementById('rPass').value;
-    if (email === OWNER_EMAIL || users.some(u => u.email === email)) return alert("هذا البريد الإلكتروني مسجل مسبقاً!");
-    users.push({ id: Date.now(), name, email, pass });
-    localStorage.setItem('soso_users', JSON.stringify(users));
-    currentUser = { name, email, role: "member" };
-    localStorage.setItem('soso_current', JSON.stringify(currentUser));
-    closeModal('authModal');
-    updateUI();
-    alert("تم إنشاء حسابك وتسجيل الدخول بنجاح!");
-  }
+    if (await isOwnerAccount(email)) return alert("هذا البريد الإلكتروني غير متاح للتسجيل!");
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      users.push({ id: Date.now(), name, email });
+      localStorage.setItem('soso_users', JSON.stringify(users));
+      currentUser = { name, email, role: "member" };
+      e.target.reset();
+      closeModal('authModal');
+      updateUI();
+      alert("تم إنشاء حسابك وتسجيل الدخول بنجاح!");
+    } catch (err) {
+      if (err.code === 'auth/email-already-in-use') alert("هذا البريد الإلكتروني مسجل مسبقاً!");
+      else if (err.code === 'auth/weak-password') alert("كلمة المرور يجب أن تكون 6 أحرف على الأقل!");
+      else alert("تعذر إنشاء الحساب: " + err.message);
+    }
+  };
 
-  function logout() {
+  window.logout = async function() {
+    await signOut(auth);
     currentUser = null;
-    localStorage.removeItem('soso_current');
     toggleAdmin(false);
     updateUI();
-  }
+  };
 
   function updateUI() {
     const loginBtn = document.getElementById('loginBtn');
@@ -326,13 +342,16 @@
     }
   }
 
-  function toggleAdmin(show) {
+  window.toggleAdmin = async function(show) {
+    if (show && (!currentUser || !(await isOwnerAccount(currentUser.email)))) {
+      return alert("غير مصرح لك بدخول لوحة التحكم!");
+    }
     document.getElementById('mainContent').style.display = show ? 'none' : 'block';
     document.getElementById('adminPanel').style.display = show ? 'block' : 'none';
     if (show) renderAdminTables();
-  }
+  };
 
-  function addModel() {
+  window.addModel = function() {
     const title = document.getElementById('mTitle').value.trim();
     const cat = document.getElementById('mCat').value;
     const desc = document.getElementById('mDesc').value.trim();
@@ -346,27 +365,31 @@
     renderGallery('الكل');
     renderAdminTables();
     alert("تم نشر الموديل بنجاح!");
-  }
+  };
 
-  function deleteModel(id) {
+  window.deleteModel = function(id) {
     models = models.filter(m => m.id !== id);
     localStorage.setItem('soso_models', JSON.stringify(models));
     renderGallery('الكل');
     renderAdminTables();
-  }
+  };
 
-  function deleteUser(id) {
+  window.deleteUser = function(id) {
     users = users.filter(u => u.id !== id);
     localStorage.setItem('soso_users', JSON.stringify(users));
     renderAdminTables();
-  }
+  };
 
-  function saveSocial() {
-    const social = { ig: document.getElementById('inIg').value, fb: document.getElementById('inFb').value, tt: document.getElementById('inTt').value };
+  window.saveSocial = function() {
+    const social = {
+      ig: document.getElementById('inIg').value,
+      fb: document.getElementById('inFb').value,
+      tt: document.getElementById('inTt').value
+    };
     localStorage.setItem('soso_social', JSON.stringify(social));
     loadSocial();
     alert("تم حفظ الروابط!");
-  }
+  };
 
   function loadSocial() {
     const s = JSON.parse(localStorage.getItem('soso_social')) || {};
@@ -375,14 +398,19 @@
     if (s.tt) { document.getElementById('ttLink').href = s.tt; document.getElementById('inTt').value = s.tt; }
   }
 
-  function handleMsg(e) {
+  window.handleMsg = function(e) {
     e.preventDefault();
-    msgs.unshift({ name: document.getElementById('cName').value, email: document.getElementById('cEmail').value, text: document.getElementById('cMsg').value, date: new Date().toLocaleDateString('ar-EG') });
+    msgs.unshift({
+      name: document.getElementById('cName').value,
+      email: document.getElementById('cEmail').value,
+      text: document.getElementById('cMsg').value,
+      date: new Date().toLocaleDateString('ar-EG')
+    });
     localStorage.setItem('soso_msgs', JSON.stringify(msgs));
     e.target.reset();
     closeModal('contactModal');
     alert("تم إرسال رسالتك بنجاح!");
-  }
+  };
 
   function renderAdminTables() {
     document.getElementById('adminModelsList').innerHTML = models.map(m => `
@@ -408,9 +436,9 @@
     `).join('') : 'لا توجد رسائل حتى الآن.';
   }
 
-  function openModal(id) { document.getElementById(id).classList.add('active'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-  function closeMenu() { document.getElementById('navLinks').classList.remove('open'); }
+  window.openModal = function(id) { document.getElementById(id).classList.add('active'); };
+  window.closeModal = function(id) { document.getElementById(id).classList.remove('active'); };
+  window.closeMenu = function() { document.getElementById('navLinks').classList.remove('open'); };
 
   init();
 </script>
