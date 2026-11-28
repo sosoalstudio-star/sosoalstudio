@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="N7r0pG_QqgvaTG1ZTQbAzjVNX8pvMbZ4yy1qPd2xd4w" />
   <title>sosoalstudio - استوديو الأزياء</title>
-  <link rel="canonical" href="https://sosoalstudio.netlify.app">
+  <link rel="canonical" href="https://netlify.app">
   <link rel="stylesheet" href="https://cloudflare.com">
   <style>
     :root { --primary: #1a1a1a; --accent: #c5a059; --bg: #fafafa; --text: #333; --muted: #666; --radius: 10px; --danger: #e74c3c; }
@@ -84,7 +84,7 @@
   <header>
     <div class="container">
       <nav>
-        <a href="https://sosoalstudio.netlify.app" class="logo">
+        <a href="https://netlify.app" class="logo">
           <div class="logo-badge">S</div>
           <div>sosoal<span>studio</span></div>
         </a>
@@ -108,9 +108,74 @@
       </nav>
     </div>
   </header>
+
   <main id="mainContent">
-    <!-- قسم الواجهة الرئيسية والأقسام والموديلات ولوحة التحكم وإدارة العضويات -->
+    <section id="home" class="hero">
+      <div>
+        <h1>sosoalstudio</h1>
+        <p>استوديو تصميم أزياء عصري يقدم أحدث صيحات الموضة الدقيقة والفاخرة.</p>
+        <a href="#models" class="btn-cta">تصفح الموديلات</a>
+      </div>
+    </section>
+
+    <section id="models" class="container">
+      <h2 class="title">أحدث الموديلات</h2>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterItems('الكل', this)">الكل</button>
+        <button class="filter-btn" onclick="filterItems('نسائي', this)">نسائي</button>
+        <button class="filter-btn" onclick="filterItems('رجالي', this)">رجالي</button>
+        <button class="filter-btn" onclick="filterItems('إكسسوارات', this)">إكسسوارات</button>
+      </div>
+      <div class="grid" id="galleryGrid"></div>
+    </section>
+
+    <section id="about" class="container">
+      <div class="about-box">
+        <h2 class="title">من نحن</h2>
+        <p>نحن في <strong>sosoalstudio</strong> نسعى لتقديم أرقى التصاميم التي تجمع بين الأناقة والراحة، مع احترام كامل لحقوق الملكية الفكرية.</p>
+      </div>
+    </section>
   </main>
+  <section id="adminPanel" class="admin-panel">
+    <div class="container">
+      <div class="admin-box" style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>لوحة التحكم - sosoalstudio</h3>
+        <button class="btn btn-dark" onclick="toggleAdmin(false)">عودة للموقع</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إدارة روابط التواصل</h4>
+        <div class="form-group"><label>رابط إنستجرام</label><input type="url" id="inIg" placeholder="https://instagram.com..."></div>
+        <div class="form-group"><label>رابط فيسبوك</label><input type="url" id="inFb" placeholder="https://facebook.com..."></div>
+        <div class="form-group"><label>رابط تيك توك</label><input type="url" id="inTt" placeholder="https://tiktok.com..."></div>
+        <button class="btn btn-dark" onclick="saveSocial()">حفظ الإعدادات</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إضافة موديل جديد</h4>
+        <div class="form-group"><label>عنوان الموديل</label><input type="text" id="mTitle"></div>
+        <div class="form-group"><label>التصنيف</label><select id="mCat"><option>نسائي</option><option>رجالي</option><option>إكسسوارات</option></select></div>
+        <div class="form-group"><label>وصف الموديل</label><textarea id="mDesc" rows="2"></textarea></div>
+        <div class="form-group"><label>رابط الصورة (URL)</label><input type="url" id="mImg" placeholder="https://..."></div>
+        <button class="btn btn-dark" onclick="addModel()">نشر الموديل</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">الموديلات المضافة</h4>
+        <div class="table-wrap"><table><thead><tr><th>الصورة</th><th>العنوان</th><th>التصنيف</th><th>إجراء</th></tr></thead><tbody id="adminModelsList"></tbody></table></div>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إدارة العضويات</h4>
+        <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>إجراء</th></tr></thead><tbody id="adminUsersList"></tbody></table></div>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">الرسائل والشكاوى</h4>
+        <div id="adminMsgsList">لا توجد رسائل حتى الآن.</div>
+      </div>
+    </div>
+  </section>
 
   <footer>
     <p>تواصل معنا عبر البريد الإلكتروني: <a href="mailto:sosoalstudio@gmail.com">sosoalstudio@gmail.com</a></p>
@@ -119,16 +184,153 @@
       <li>2. يمنع النسخ أو إعادة النشر دون إذن كتابي من المالك.</li>
       <li>3. حقوق الملكية الفكرية محفوظة لسنة 2026 - <a href="https://netlify.app">sosoalstudio.netlify.app</a></li>
     </ul>
-    <button class="btn btn-gold" style="style="display:inline-block;" onclick="openModal('contactModal')">شكوى أو استفسار</button>
+    <button class="btn btn-gold" style="display:inline-block;" onclick="openModal('contactModal')">شكوى أو استفسار</button>
   </footer>
 </div>
 
-<!-- النوافذ المنبثقة لتسجيل الدخول وإنشاء الحساب والشكاوى -->
+<div class="modal" id="authModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</div>
+      <div class="tab" id="tabReg" onclick="switchAuthTab('register')">حساب جديد</div>
+    </div>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="lEmail" required placeholder="sosoalstudio@gmail.com"></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="password" id="lPass" required></div>
+      <button type="submit" class="btn btn-dark" style="width:100%;">دخول</button>
+    </form>
+    <form id="regForm" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="form-group"><label>الاسم</label><input type="text" id="rName" required></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="rEmail" required></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="password" id="rPass" required></div>
+      <button type="submit" class="btn btn-dark" style="width:100%;">تسجيل حساب</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="contactModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('contactModal')">&times;</button>
+    <h3 style="margin-bottom:15px;">الشكوى والاستفسار</h3>
+    <form onsubmit="handleMsg(event)">
+      <div class="form-group"><label>الاسم</label><input type="text" id="cName" required></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="cEmail" required></div>
+      <div class="form-group"><label>الرسالة</label><textarea id="cMsg" rows="3" required></textarea></div>
+      <button type="submit" class="btn btn-dark" style="width:100%;">إرسال الرسالة</button>
+    </form>
+  </div>
+</div>
 
 <script>
-  // كود الجافا سكريبت الخاص بإدارة الموديلات، وعرض المعرض، وتسجيل الدخول، ولوحة التحكم.
-  // يمكنك العثور على الكود البرمجي الكامل والوظائف التفاعلية في الملف النصي المرفق أو في الاستجابة الكاملة.
-  init();
-</script>
-</body>
-</html>
+  const OWNER_EMAIL = "sosoalstudio@gmail.com";
+  const OWNER_PASS = "admin123";
+
+  let models = JSON.parse(localStorage.getItem('soso_models')) || [
+    { id: 1, title: "فستان سهرة ملكي", cat: "نسائي", desc: "تصميم فاخر بتطريز ذهبي يدوي", img: "https://unsplash.com" },
+    { id: 2, title: "بدلة رسمية كلاسيكية", cat: "رجالي", desc: "قصة عصرية تناسب المناسبات الراقية", img: "https://unsplash.com" },
+    { id: 3, title: "حقيبة جلدية ذهبية", cat: "إكسسوارات", desc: "إكسسوار أنيق يكمل إطلالتك", img: "https://unsplash.com" }
+  ];
+  let users = JSON.parse(localStorage.getItem('soso_users')) || [];
+  let msgs = JSON.parse(localStorage.getItem('soso_msgs')) || [];
+  let currentUser = JSON.parse(localStorage.getItem('soso_current')) || null;
+
+  function init() { renderGallery('الكل'); loadSocial(); updateUI(); }
+
+  function renderGallery(filter) {
+    const grid = document.getElementById('galleryGrid');
+    const list = filter === 'الكل' ? models : models.filter(m => m.cat === filter);
+    grid.innerHTML = list.map(m => `
+      <div class="card">
+        <img src="${m.img}" alt="${m.title}" onerror="this.src='https://placeholder.com'">
+        <div class="card-body">
+          <div class="card-cat">${m.cat}</div>
+          <h3 class="card-title">${m.title}</h3>
+          <p class="card-desc">${m.desc}</p>
+          <button class="btn btn-dark" style="width:100%;" onclick="openModal('contactModal')">طلب / استفسار</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterItems(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGallery(cat);
+  }
+
+  function switchAuthTab(type) {
+    document.getElementById('tabLogin').classList.toggle('active', type === 'login');
+    document.getElementById('tabReg').classList.toggle('active', type === 'register');
+    document.getElementById('loginForm').style.display = type === 'login' ? 'block' : 'none';
+    document.getElementById('regForm').style.display = type === 'register' ? 'block' : 'none';
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('lEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('lPass').value;
+    if (email === OWNER_EMAIL && pass === OWNER_PASS) {
+      currentUser = { name: "المالك", email, role: "admin" };
+    } else {
+      const found = users.find(u => u.email === email && u.pass === pass);
+      if (!found) return alert("البريد الإلكتروني أو كلمة المرور غير صحيحة!");
+      currentUser = { name: found.name, email: found.email, role: "member" };
+    }
+    localStorage.setItem('soso_current', JSON.stringify(currentUser));
+    closeModal('authModal');
+    updateUI();
+    if (currentUser.role === 'admin') toggleAdmin(true);
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('rName').value.trim();
+    const email = document.getElementById('rEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('rPass').value;
+    if (email === OWNER_EMAIL || users.some(u => u.email === email)) return alert("هذا البريد الإلكتروني مسجل مسبقاً!");
+    users.push({ id: Date.now(), name, email, pass });
+    localStorage.setItem('soso_users', JSON.stringify(users));
+    currentUser = { name, email, role: "member" };
+    localStorage.setItem('soso_current', JSON.stringify(currentUser));
+    closeModal('authModal');
+    updateUI();
+    alert("تم إنشاء حسابك وتسجيل الدخول بنجاح!");
+  }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('soso_current');
+    toggleAdmin(false);
+    updateUI();
+  }
+
+  function updateUI() {
+    const loginBtn = document.getElementById('loginBtn');
+    const adminBtn = document.getElementById('adminBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (!currentUser) {
+      loginBtn.style.display = 'inline-block';
+      loginBtn.innerHTML = '<i class="fas fa-user"></i> دخول';
+      adminBtn.style.display = 'none';
+      logoutBtn.style.display = 'none';
+    } else if (currentUser.role === 'admin') {
+      loginBtn.style.display = 'none';
+      adminBtn.style.display = 'inline-block';
+      logoutBtn.style.display = 'inline-block';
+    } else {
+      loginBtn.style.display = 'inline-block';
+      loginBtn.innerHTML = `<i class="fas fa-user-check"></i> ${currentUser.name}`;
+      adminBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-block';
+    }
+  }
+
+  function toggleAdmin(show) {
+    document.getElementById('mainContent').style.display = show ? 'none' : 'block';
+    document.getElementById('adminPanel').style.display = show ? 'block' : 'none';
+    if (show) renderAdminTables();
+  }
+
+  function addModel() {
+    const title = document.getElementById('mTitle').value.trim();
