@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="N7r0pG_QqgvaTG1ZTQbAzjVNX8pvMbZ4yy1qPd2xd4w" />
   <title>sosoalstudio - استوديو الأزياء</title>
-  <link rel="canonical" href="https://netlify.app">
-  <link rel="stylesheet" href="https://cloudflare.com">
+  <link rel="canonical" href="https://sosoalstudio.netlify.app">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     :root { --primary: #1a1a1a; --accent: #c5a059; --bg: #fafafa; --text: #333; --muted: #666; --radius: 10px; --danger: #e74c3c; }
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -32,7 +32,7 @@
     .btn-gold { background: var(--accent); color: #fff; display: none; }
     .btn-red { background: var(--danger); color: #fff; border-color: var(--danger); display: none; }
     .menu-btn { display: none; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); }
-    .hero { min-height: 55vh; background: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.88)), url('https://unsplash.com') center/cover; display: flex; align-items: center; justify-content: center; text-align: center; margin: 18px; border: 2px solid var(--accent); border-radius: var(--radius); padding: 30px 15px; }
+    .hero { min-height: 55vh; background: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.88)), url('https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1400&q=80') center/cover; display: flex; align-items: center; justify-content: center; text-align: center; margin: 18px; border: 2px solid var(--accent); border-radius: var(--radius); padding: 30px 15px; }
     .hero h1 { font-size: 2.8rem; margin-bottom: 12px; color: var(--primary); }
     .hero p { font-size: 1.15rem; color: var(--muted); max-width: 650px; margin: 0 auto 25px; }
     .btn-cta { background: var(--accent); color: #fff; padding: 12px 32px; border-radius: 50px; text-decoration: none; font-weight: bold; display: inline-block; }
@@ -84,7 +84,7 @@
   <header>
     <div class="container">
       <nav>
-        <a href="https://netlify.app" class="logo">
+        <a href="#home" class="logo">
           <div class="logo-badge">S</div>
           <div>sosoal<span>studio</span></div>
         </a>
@@ -136,14 +136,54 @@
       </div>
     </section>
   </main>
+
   <section id="adminPanel" class="admin-panel">
     <div class="container">
+      <div class="admin-box" style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>لوحة التحكم - sosoalstudio</h3>
+        <button class="btn btn-dark" onclick="toggleAdmin(false)">عودة للموقع</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إدارة روابط التواصل</h4>
+        <div class="form-group"><label>رابط إنستجرام</label><input type="url" id="inIg" placeholder="https://instagram.com/..."></div>
+        <div class="form-group"><label>رابط فيسبوك</label><input type="url" id="inFb" placeholder="https://facebook.com/..."></div>
+        <div class="form-group"><label>رابط تيك توك</label><input type="url" id="inTt" placeholder="https://tiktok.com/..."></div>
+        <button class="btn btn-dark" onclick="saveSocial()">حفظ الإعدادات</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إضافة موديل جديد</h4>
+        <div class="form-group"><label>عنوان الموديل</label><input type="text" id="mTitle"></div>
+        <div class="form-group"><label>التصنيف</label><select id="mCat"><option>نسائي</option><option>رجالي</option><option>إكسسوارات</option></select></div>
+        <div class="form-group"><label>وصف الموديل</label><textarea id="mDesc" rows="2"></textarea></div>
+        <div class="form-group"><label>رابط الصورة (URL)</label><input type="url" id="mImg" placeholder="https://..."></div>
+        <button class="btn btn-dark" onclick="addModel()">نشر الموديل</button>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">الموديلات المضافة</h4>
+        <div class="table-wrap"><table><thead><tr><th>الصورة</th><th>العنوان</th><th>التصنيف</th><th>إجراء</th></tr></thead><tbody id="adminModelsList"></tbody></table></div>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">إدارة العضويات</h4>
+        <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>إجراء</th></tr></thead><tbody id="adminUsersList"></tbody></table></div>
+      </div>
+
+      <div class="admin-box">
+        <h4 style="margin-bottom:12px;">الرسائل والشكاوى</h4>
+        <div id="adminMsgsList">لا توجد رسائل حتى الآن.</div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <p>تواصل معنا عبر البريد الإلكتروني: <a href="mailto:sosoalstudio@gmail.com">sosoalstudio@gmail.com</a></p>
     <ul class="terms">
       <li>1. جميع التصاميم والصور الموجودة في الموقع هي ملكية خاصة لاستوديو sosoalstudio.</li>
       <li>2. يمنع النسخ أو إعادة النشر دون إذن كتابي من المالك.</li>
-      <li>3. حقوق الملكية الفكرية محفوظة لسنة 2026 - <a href="https://netlify.app">sosoalstudio.netlify.app</a></li>
+      <li>3. حقوق الملكية الفكرية محفوظة لسنة 2026 - <a href="https://sosoalstudio.netlify.app">sosoalstudio.netlify.app</a></li>
     </ul>
     <button class="btn btn-gold" style="display:inline-block;" onclick="openModal('contactModal')">شكوى أو استفسار</button>
   </footer>
@@ -184,13 +224,13 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://gstatic.com";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB0BKuC4FYqeEEs8JaGbcsC8RCk4JzB5CI",
-    authDomain: "://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    authDomain: "sosoalstudio-733a6.firebaseapp.com",
+    databaseURL: "https://sosoalstudio-733a6-default-rtdb.firebaseio.com",
     projectId: "sosoalstudio-733a6",
     storageBucket: "sosoalstudio-733a6.firebasestorage.app",
     messagingSenderId: "86617309251",
@@ -212,9 +252,9 @@
   }
 
   let models = JSON.parse(localStorage.getItem('soso_models')) || [
-    { id: 1, title: "فستان سهرة ملكي", cat: "نسائي", desc: "تصميم فاخر بتطريز ذهبي يدوي", img: "https://unsplash.com" },
-    { id: 2, title: "بدلة رسمية كلاسيكية", cat: "رجالي", desc: "قصة عصرية تناسب المناسبات الراقية", img: "https://unsplash.com" },
-    { id: 3, title: "حقيبة جلدية ذهبية", cat: "إكسسوارات", desc: "إكسسوار أنيق يكمل إطلالتك", img: "https://unsplash.com" }
+    { id: 1, title: "فستان سهرة ملكي", cat: "نسائي", desc: "تصميم فاخر بتطريز ذهبي يدوي", img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80" },
+    { id: 2, title: "بدلة رسمية كلاسيكية", cat: "رجالي", desc: "قصة عصرية تناسب المناسبات الراقية", img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=80" },
+    { id: 3, title: "حقيبة جلدية ذهبية", cat: "إكسسوارات", desc: "إكسسوار أنيق يكمل إطلالتك", img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80" }
   ];
   let users = JSON.parse(localStorage.getItem('soso_users')) || [];
   let msgs = JSON.parse(localStorage.getItem('soso_msgs')) || [];
@@ -246,7 +286,7 @@
     const list = filter === 'الكل' ? models : models.filter(m => m.cat === filter);
     grid.innerHTML = list.map(m => `
       <div class="card">
-        <img src="${m.img}" alt="${m.title}" onerror="this.src='https://placeholder.com'">
+        <img src="${m.img}" alt="${m.title}" onerror="this.src='https://via.placeholder.com/400x300?text=sosoalstudio'">
         <div class="card-body">
           <div class="card-cat">${m.cat}</div>
           <h3 class="card-title">${m.title}</h3>
