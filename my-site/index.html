@@ -334,3 +334,67 @@
 
   function addModel() {
     const title = document.getElementById('mTitle').value.trim();
+    const cat = document.getElementById('mCat').value;
+    const desc = document.getElementById('mDesc').value.trim();
+    const img = document.getElementById('mImg').value.trim();
+    if (!title || !img) return alert("يرجى إدخال العنوان ورابط الصورة");
+    models.unshift({ id: Date.now(), title, cat, desc, img });
+    localStorage.setItem('soso_models', JSON.stringify(models));
+    document.getElementById('mTitle').value = '';
+    document.getElementById('mDesc').value = '';
+    document.getElementById('mImg').value = '';
+    renderGallery('الكل');
+    renderAdminTables();
+    alert("تم نشر الموديل بنجاح!");
+  }
+
+  function deleteModel(id) {
+    models = models.filter(m => m.id !== id);
+    localStorage.setItem('soso_models', JSON.stringify(models));
+    renderGallery('الكل');
+    renderAdminTables();
+  }
+
+  function deleteUser(id) {
+    users = users.filter(u => u.id !== id);
+    localStorage.setItem('soso_users', JSON.stringify(users));
+    renderAdminTables();
+  }
+
+  function saveSocial() {
+    const social = { ig: document.getElementById('inIg').value, fb: document.getElementById('inFb').value, tt: document.getElementById('inTt').value };
+    localStorage.setItem('soso_social', JSON.stringify(social));
+    loadSocial();
+    alert("تم حفظ الروابط!");
+  }
+
+  function loadSocial() {
+    const s = JSON.parse(localStorage.getItem('soso_social')) || {};
+    if (s.ig) { document.getElementById('igLink').href = s.ig; document.getElementById('inIg').value = s.ig; }
+    if (s.fb) { document.getElementById('fbLink').href = s.fb; document.getElementById('inFb').value = s.fb; }
+    if (s.tt) { document.getElementById('ttLink').href = s.tt; document.getElementById('inTt').value = s.tt; }
+  }
+
+  function handleMsg(e) {
+    e.preventDefault();
+    msgs.unshift({ name: document.getElementById('cName').value, email: document.getElementById('cEmail').value, text: document.getElementById('cMsg').value, date: new Date().toLocaleDateString('ar-EG') });
+    localStorage.setItem('soso_msgs', JSON.stringify(msgs));
+    e.target.reset();
+    closeModal('contactModal');
+    alert("تم إرسال رسالتك بنجاح!");
+  }
+
+  function renderAdminTables() {
+    document.getElementById('adminModelsList').innerHTML = models.map(m => `
+      <tr>
+        <td><img src="${m.img}" style="width:45px;height:45px;object-fit:cover;border-radius:4px;"></td>
+        <td>${m.title}</td><td>${m.cat}</td>
+        <td><button class="btn btn-red" style="display:inline-block;padding:4px 10px;" onclick="deleteModel(${m.id})">حذف</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('adminUsersList').innerHTML = users.length ? users.map(u => `
+      <tr>
+        <td>${u.name}</td><td>${u.email}</td>
+        <td><button class="btn btn-red" style="display:inline-block;padding:4px 10px;" onclick="deleteUser(${u.id})">حذف</button></td>
+      </tr>
